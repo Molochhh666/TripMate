@@ -1,5 +1,13 @@
 # TripMate — Android-first Travel Planner
 
+## Open the web app
+
+**Expected live URL:** https://molochhh666.github.io/TripMate/
+
+> This link works only after GitHub Pages is enabled and its first deployment succeeds.
+
+**Enable it:** Open [Repository Pages settings](https://github.com/Molochhh666/TripMate/settings/pages) → under **Build and deployment**, set **Source** to **Deploy from a branch** → choose branch **main** and folder **/(root)** → tap **Save**. Wait for the deployment to complete; then open the live URL above.
+
 A mobile-first static Progressive Web App for planning trips, editing day-by-day itineraries, keeping a travel checklist and tracking expenses in INR.
 
 ## Use it on Android
