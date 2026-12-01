@@ -1,37 +1,51 @@
-# TripMate 2.0 — Free Smart Travel Planner
+# TripMate — Your Personal Travel Companion
 
-A mobile-first static Progressive Web App for planning trips, editing day-by-day itineraries, keeping a travel checklist and tracking expenses in INR.
+A mobile-first Progressive Web App for planning trips, generating AI-assisted itineraries, discovering accommodation listings, saving travel plans and tracking trip-wise expenses.
 
-## Open the web app
+## Live app
 
-**GitHub Pages URL:** https://molochhh666.github.io/TripMate/
+GitHub Pages: https://molochhh666.github.io/TripMate/
 
-The link works after GitHub Pages is enabled and the deployment succeeds.
+The app is served from the repository root when GitHub Pages deployment is enabled for the `main` branch.
 
-## Enable GitHub Pages
+## Features
 
-Open [Repository Pages settings](https://github.com/Molochhh666/TripMate/settings/pages). Under **Build and deployment**, choose **Deploy from a branch**, select branch `main` and folder `/(root)`, then Save. Wait for deployment to finish.
+- Destination and trip planning for India.
+- AI-assisted day-wise itinerary generation using the user's own Google Gemini API key.
+- API-key verification and optional device-local key storage.
+- Hotel discovery using public OpenStreetMap / Overpass data.
+- Cheapest, budget-friendly and luxury listing categories when matching public map data exists.
+- Selected hotel details saved with the trip.
+- Trip-wise estimated and actual expenses, plus extra expense entries.
+- Saved trips and travel checklists.
+- LocalStorage persistence.
+- Installable PWA with service-worker caching.
+- Destination and sightseeing photography lookup through Wikimedia Commons.
+- Hotel photos only when a matching listing or public archive image is available; otherwise an explicit no-photo fallback is shown.
 
-## TripMate 2.0 features
+## Data and privacy notes
 
-- Free rule-based smart itinerary generation; no paid AI API or API key
-- Destination guides for Manali, Jaipur, Goa, Udaipur, Rishikesh, Munnar, Leh and Varanasi
-- In-app hotel discovery by Cheapest, Budget Friendly and Luxury categories, showing up to two OpenStreetMap listings per category
-- Hotel selection is saved directly to the trip details; booking can be completed separately by the traveller
-- Selected hotel is inserted into daily lunch/rest scheduling, with arrival and final-day checkout handling
-- Detailed AM/PM daily plan with wake-up, breakfast, sightseeing, lunch, rest, evening activity, dinner and sleep
-- Budget, standard, premium and luxury accommodation allowance selections
-- Street-food, budget, standard and luxury dining allowance selections
-- Public transport, mixed transport and private cab cost assumptions
-- Estimated accommodation, food, local transport, activities and 10% contingency breakdown
-- Rejects budgets below ₹2,500 per traveller (₹5,000 for two)
-- Rejects a plan when the modelled estimate exceeds the user's budget
-- Editable day-wise itinerary, map search links and travel checklist
-- Expense tracking in INR
-- Installable PWA and offline app shell
+- Trips and expense data are stored locally in the browser under the existing `tripmate-data` LocalStorage key.
+- If the user chooses “Save for this device”, their Gemini API key is stored locally under `tripmate-gemini-key`. Do not enable this on a shared device.
+- The static app does not provide server-side secret storage.
+- Public hotel listings are not live booking inventory. Prices, room availability, ratings and opening hours may be absent or unverified.
+- Wikimedia Commons photography is fetched on demand. A matching image may not exist for every destination, attraction or hotel.
+- The service worker caches the app shell and Wikimedia-hosted images after they have been requested; first-time image lookup requires an internet connection.
 
-## Important limitations
+## Publish with GitHub Pages
 
-Trip generation uses curated destination suggestions and transparent rule-based cost allowances. It is **not generative AI**. For destinations outside the curated list, it creates generic suggestions that users must verify. Cost allowances are estimates, not live quotes. Hotel listings are retrieved from public OpenStreetMap data using Nominatim and Overpass. Coverage varies by destination and community mapping completeness. Listings generally do not contain room prices, current availability or reliable star ratings. The Cheapest category ranks lower-cost property types first, not verified nightly rates; Budget Friendly filters out higher star-rated properties when tags exist; Luxury only shows listings tagged with 4+ stars. These categories are indicative, not a verified market ranking. The user selects a listed hotel and booking is completed separately. The itinerary uses a structured AM/PM timetable with travel buffers, but exact travel times, traffic, opening hours and restaurant availability must be checked before travel. Use Google Maps and official sources to verify details before travel.
+1. Open the repository's **Settings → Pages**.
+2. Under **Build and deployment**, choose **Deploy from a branch**.
+3. Select branch `main` and folder `/(root)`.
+4. Save and wait for the Pages deployment to complete.
 
-Trip and expense data is saved in browser local storage. It does not sync across devices and may be lost if browser site data is cleared. Back up important information before clearing browser data.
+## Technical files
+
+- `index.html` — app UI, client-side logic and data integrations.
+- `manifest.webmanifest` — PWA metadata and app icon declaration.
+- `sw.js` — app-shell and image caching.
+- `icon.svg` — TripMate location-and-route app mark.
+
+## Testing status
+
+Static JavaScript syntax, manifest JSON parsing, feature-preservation checks and service-worker cache-version checks are performed during changes. Browser/device interaction, external API availability, image matching, Gemini requests and offline installation must be tested in a real browser before claiming full end-to-end verification.
