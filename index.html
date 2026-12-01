@@ -88,20 +88,34 @@ function tripCard(t){let spent=(t.actualExpenses||[]).reduce((a,x)=>a+Number(x.a
 function home(){let count=data.trips.length,spent=data.trips.reduce((sum,t)=>sum+(t.actualExpenses||[]).reduce((a,x)=>a+Number(x.amount||0),0),0);return '<div class="eyebrow">TRAVEL, WITH EVERY DETAIL IN PLACE</div><section class="hero photo-frame"><div class="photo-fallback">India travel photography</div><img data-photo-query="India iconic travel destination monument landscape" alt="Explore India" loading="eager"><div class="photo-copy"><div class="eyebrow">✦ YOUR NEXT CHAPTER STARTS HERE</div><h1>Make room for<br>the extraordinary.</h1><p>Discover places, build thoughtful day-by-day plans, find a stay and keep every rupee in view.</p><button class="btn" data-go="planner">Create your journey ↗</button></div></section><div class="grid"><div class="card"><div class="section-kicker">Saved journeys</div><div class="stat">'+count+'</div><div class="small">Your travel collection</div></div><div class="card"><div class="section-kicker">Actual spending</div><div class="money">'+money(spent)+'</div><div class="small">Recorded across your trips</div></div></div><div class="row" style="justify-content:space-between;margin-top:28px"><div><div class="eyebrow">YOUR PERSONAL TRAVEL JOURNAL</div><h2 style="margin:6px 0">Recent journeys</h2></div><button class="btn alt" data-go="trips">All trips →</button></div>'+(count?data.trips.slice(0,3).map(tripCard).join(''):'<div class="empty">Your travel journal is waiting. Start with a destination you have always wanted to see.<br><br><button class="btn" data-go="planner">Plan your first trip</button></div>')+'<div class="row" style="justify-content:space-between;margin-top:28px"><div><div class="eyebrow">HANDPICKED INSPIRATION</div><h2 style="margin:6px 0">Find your next escape</h2></div><button class="btn alt" data-go="explore">Explore all →</button></div><div class="grid"><div class="destination-tile" data-dest="Jaipur" data-search="jaipur rajasthan"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/East_facade_Hawa_Mahal_Jaipur_from_ground_level_%28July_2022%29_-_img_01.jpg/1280px-East_facade_Hawa_Mahal_Jaipur_from_ground_level_%28July_2022%29_-_img_01.jpg" alt="Jaipur Hawa Mahal" loading="eager" decoding="async" referrerpolicy="no-referrer"><div class="photo-copy"><div class="small">RAJASTHAN · HERITAGE</div><h3>Jaipur</h3><span class="small">Palaces, colour and culture ↗</span></div></div><div class="destination-tile" data-dest="Goa" data-search="goa india beach"><img src="https://s7ap1.scene7.com/is/image/incredibleindia/2-baga-beach-goa-city-hero?qlt=82&ts=1742160280795" alt="Goa coastline" loading="eager" decoding="async" referrerpolicy="no-referrer"><div class="photo-copy"><div class="small">INDIA · COASTAL</div><h3>Goa</h3><span class="small">Slow days by the sea ↗</span></div></div></div><div class="grid"><div class="card destination" data-go="explore"><div class="section-kicker">DISCOVER</div><h3>Explore destinations</h3><p class="small">Find the right place for your next break.</p></div><div class="card destination" data-go="wallet"><div class="section-kicker">STAY ON TRACK</div><h3>Travel finances</h3><p class="small">Keep estimates and actual spending together.</p></div></div>'}
 function apiKeyPage(){return '<div class="eyebrow">TRIPMATE AI · GEMINI</div><h1>Connect your AI API key</h1><p class="muted">Plan Trip kholte hi apni Google AI Studio key yahan paste karo. Key verify hone ke baad planner unlock ho jayega.</p><div class="card"><h3>Free Gemini API key kaise banayein?</h3><ol class="muted"><li><a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio – API Keys</a> kholo.</li><li>Apne Google account se sign in karo.</li><li><b>Create API key</b> par tap karo.</li><li>Agar project select karne ko kahe, existing project select karo ya naya project create karo.</li><li>Nayi key ke saamne copy icon dabao.</li><li>TripMate mein wapas aakar key paste karo aur Verify key & continue dabao.</li></ol></div><div class="card"><div class="field"><label>Gemini API key</label><input class="input" id="geminiKeyInput" type="password" autocomplete="off" placeholder="Paste your API key"></div><label class="check" style="border:0"><input type="checkbox" id="saveGeminiKey"> Save for this device</label><p class="small">Unchecked: key sirf current app session mein rahegi. Checked: isi browser/device ke local storage mein save hogi. Shared phone par save mat karna. Browser data clear karne par saved key delete ho sakti hai.</p><button class="btn" id="connectGemini" style="width:100%">Verify key & continue</button><div class="small" style="margin-top:12px">Key browser se directly Google Gemini ko bheji jaati hai. Static app mein server-side secret storage nahi hai; browser access wala person key inspect kar sakta hai.</div></div><p class="small">Gemini free tier ki availability, model access aur request limits Google ke account/region rules ke mutabik vary karte hain. <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener">Free tier limits dekhein</a>.</p><button class="btn alt" data-go="home">Back to home</button>'}
 const GEMINI_MODELS=['gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite'];
+const wait=(ms)=>new Promise(resolve=>setTimeout(resolve,ms));
 async function requestGemini(key,payload){
-let lastError='AI service is temporarily busy.';
+let lastError='Google Gemini is temporarily busy.';
 for(const model of GEMINI_MODELS){
+for(let attempt=0;attempt<2;attempt++){
 try{
-const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(payload)});
-const body=await res.json().catch(()=>({}));
+const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),90000);
+let res,body={};
+try{
+res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(payload),signal:controller.signal});
+body=await res.json().catch(()=>({}));
+}finally{clearTimeout(timer)}
 if(res.ok){sessionStorage.setItem('tripmate-gemini-model',model);return body;}
-const message=body.error?.message||('API returned HTTP '+res.status);
-const temporary=res.status===429||res.status===500||res.status===502||res.status===503||res.status===504||/high demand|overload|temporarily unavailable|resource_exhausted|rate.?limit/i.test(message);
+const message=body.error?.message||('Google API returned HTTP '+res.status);
+const temporary=res.status===429||res.status===500||res.status===502||res.status===503||res.status===504||/high demand|overload|temporarily unavailable|resource_exhausted|rate.?limit|try again later/i.test(message);
 if(!temporary)throw new Error(message);
-lastError=message;
-}catch(err){if(err instanceof TypeError){lastError='Network error while contacting Google. Check your internet connection.';continue;}if(!/high demand|overload|temporarily unavailable|resource_exhausted|rate.?limit|HTTP (429|500|502|503|504)/i.test(err.message||''))throw err;lastError=err.message;}
+lastError=model+': '+message;
+if(attempt===0)await wait(1400);
+}catch(err){
+if(err.name==='AbortError'){lastError=model+': request timed out after 90 seconds';}
+else if(err instanceof TypeError){lastError='Network error while contacting Google. Check your internet connection.';break;}
+else if(!/high demand|overload|temporarily unavailable|resource_exhausted|rate.?limit|try again later|request timed out/i.test(err.message||''))throw err;
+else lastError=model+': '+err.message;
+if(attempt===0)await wait(1400);
 }
-throw new Error('AI models are busy or rate-limited. '+lastError+' Please wait a little and try again.');
+}
+}
+throw new Error('Google Gemini is temporarily overloaded or your API quota is reached. TripMate tried the available Flash models and one retry. '+lastError+' Wait a few minutes and try again. If this repeats, check usage and limits for your API key in Google AI Studio.');
 }
 async function connectGeminiKey(){
 const key=$('#geminiKeyInput')?.value.trim();if(!key){toast('Paste your Gemini API key first');return}
