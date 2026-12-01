@@ -1,14 +1,25 @@
 {
-  "id":"./",
-  "name":"TripMate — Travel Planner",
-  "short_name":"TripMate",
-  "description":"Plan trips, organize itineraries and track travel spending.",
-  "start_url":"./",
-  "scope":"./",
-  "display":"standalone",
-  "orientation":"portrait-primary",
-  "background_color":"#08111f",
-  "theme_color":"#08111f",
-  "categories":["travel","lifestyle","productivity"],
-  "icons":[{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
+  "id": "./",
+  "name": "TripMate — Your Travel Companion",
+  "short_name": "TripMate",
+  "description": "A premium companion for planning journeys, discovering stays and tracking travel spending.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#071321",
+  "theme_color": "#071321",
+  "categories": [
+    "travel",
+    "lifestyle",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
 }
