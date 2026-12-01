@@ -1,4 +1,4 @@
-const CACHE='tripmate-pwa-v25';
+const CACHE='tripmate-pwa-v26';
 const IMAGE_CACHE='tripmate-images-v1';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./icon.svg','./tripmate-logo.svg'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
