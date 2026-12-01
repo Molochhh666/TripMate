@@ -1,25 +1,33 @@
-# TripMate — Android-first Travel Planner
-
-## Open the web app
-
-**Expected live URL:** https://molochhh666.github.io/TripMate/
+# TripMate 2.0 — Free Smart Travel Planner
 
 A mobile-first static Progressive Web App for planning trips, editing day-by-day itineraries, keeping a travel checklist and tracking expenses in INR.
 
-## Use it on Android
-1. Open the GitHub Pages website in Chrome.
-2. Tap Chrome's ⋮ menu and choose **Install app** or **Add to Home screen**.
-3. Trip data is stored locally in this browser on this device.
+## Open the web app
 
-## Features
-- Responsive dark interface and bottom navigation
-- Trip creation and day-wise itinerary
-- Add and remove itinerary stops
-- India destination inspiration
-- Google Maps search links
-- Travel checklist
+**GitHub Pages URL:** https://molochhh666.github.io/TripMate/
+
+The link works after GitHub Pages is enabled and the deployment succeeds.
+
+## Enable GitHub Pages
+
+Open [Repository Pages settings](https://github.com/Molochhh666/TripMate/settings/pages). Under **Build and deployment**, choose **Deploy from a branch**, select branch `main` and folder `/(root)`, then Save. Wait for deployment to finish.
+
+## TripMate 2.0 features
+
+- Free rule-based smart itinerary generation; no paid AI API or API key
+- Destination guides for Manali, Jaipur, Goa, Udaipur, Rishikesh, Munnar, Leh and Varanasi
+- Budget, standard, premium and luxury accommodation allowance selections
+- Street-food, budget, standard and luxury dining allowance selections
+- Public transport, mixed transport and private cab cost assumptions
+- Estimated accommodation, food, local transport, activities and 10% contingency breakdown
+- Rejects budgets below ₹2,500 per traveller (₹5,000 for two)
+- Rejects a plan when the modelled estimate exceeds the user's budget
+- Editable day-wise itinerary, map search links and travel checklist
 - Expense tracking in INR
 - Installable PWA and offline app shell
 
-## Data and limitations
-Trip and expense data is saved in browser local storage. It does not sync across devices and may be lost if browser site data is cleared. There is no live AI generation, hotel availability, live pricing, bookings, weather feed or user account system yet. Back up your information before clearing browser data.
+## Important limitations
+
+Trip generation uses curated destination suggestions and transparent rule-based cost allowances. It is **not generative AI**. For destinations outside the curated list, it creates generic suggestions that users must verify. Cost allowances are estimates, not live quotes. The app does not verify hotel identities, room availability, live prices, transport fares, attraction opening hours, ticket prices, weather or bookings. Use Google Maps and official sources to verify details before travel.
+
+Trip and expense data is saved in browser local storage. It does not sync across devices and may be lost if browser site data is cleared. Back up important information before clearing browser data.
