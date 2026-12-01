@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "TripMate — Your Travel Companion",
+  "name": "TripMate — Your Personal Travel Companion",
   "short_name": "TripMate",
-  "description": "A premium companion for planning journeys, discovering stays and tracking travel spending.",
+  "description": "Discover destinations, build AI-assisted itineraries and track travel expenses.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -19,7 +19,7 @@
       "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }
