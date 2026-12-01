@@ -1,51 +1,96 @@
 # TripMate — Your Personal Travel Companion
 
-A mobile-first Progressive Web App for planning trips, generating AI-assisted itineraries, discovering accommodation listings, saving travel plans and tracking trip-wise expenses.
+<p align="center">
+  <img src="./tripmate-logo.svg" alt="TripMate — Your Personal Travel Companion" width="520">
+</p>
 
-## Live app
+<p align="center">
+  <strong>A mobile-first travel planner for discovering India, building AI-assisted itineraries and keeping every trip expense organized.</strong>
+</p>
 
-GitHub Pages: https://molochhh666.github.io/TripMate/
+<p align="center">
+  <a href="https://molochhh666.github.io/TripMate/">Open TripMate</a> ·
+  <a href="https://github.com/Molochhh666/TripMate">Source repository</a>
+</p>
 
-The app is served from the repository root when GitHub Pages deployment is enabled for the `main` branch.
+## What TripMate does
 
-## Features
+TripMate is a static, installable Progressive Web App (PWA). It runs in a modern browser and keeps trip records on the device.
 
-- Destination and trip planning for India.
-- AI-assisted day-wise itinerary generation using the user's own Google Gemini API key.
-- API-key verification and optional device-local key storage.
-- Hotel discovery using public OpenStreetMap / Overpass data.
-- Cheapest, budget-friendly and luxury listing categories when matching public map data exists.
-- Selected hotel details saved with the trip.
-- Trip-wise estimated and actual expenses, plus extra expense entries.
-- Saved trips and travel checklists.
-- LocalStorage persistence.
-- Installable PWA with service-worker caching.
-- Destination and sightseeing photography lookup through Wikimedia Commons.
-- Hotel photos only when a matching listing or public archive image is available; otherwise an explicit no-photo fallback is shown.
+### Plan a trip with AI
+- Generate a day-by-day itinerary with the user's own Google Gemini API key.
+- Set the trip name, destination, departure city, dates, duration, travellers, budget, accommodation and food preferences, transport style and interests.
+- Suggested destinations on Explore prefill the destination field when selected.
+- Review the generated schedule and estimated expense line items before travelling.
 
-## Data and privacy notes
+### Discover destinations
+- Explore suggested Indian destinations: Manali, Jaipur, Goa, Udaipur, Rishikesh, Munnar, Leh and Varanasi.
+- Destination cards use destination-specific image URLs.
+- Open a suggested destination to start a trip with that destination already selected.
 
-- Trips and expense data are stored locally in the browser under the existing `tripmate-data` LocalStorage key.
-- If the user chooses “Save for this device”, their Gemini API key is stored locally under `tripmate-gemini-key`. Do not enable this on a shared device.
-- The static app does not provide server-side secret storage.
-- Public hotel listings are not live booking inventory. Prices, room availability, ratings and opening hours may be absent or unverified.
-- Wikimedia Commons photography is fetched on demand. A matching image may not exist for every destination, attraction or hotel.
-- The service worker caches the app shell and Wikimedia-hosted images after they have been requested; first-time image lookup requires an internet connection.
+### Stays and itinerary
+- Discover accommodation listings using public OpenStreetMap, Nominatim and Overpass data where available.
+- Browse stay categories and save a selected stay with the trip.
+- Build and review day-wise activities and a timetable including meals, rest and travel time.
+- Public map listings are discovery data, not confirmed hotel inventory or bookings.
+
+### Trip finances and saved journeys
+- Save multiple trips and reopen them later.
+- Track estimated expenses, actual spending and extra expenses by trip.
+- Keep a trip checklist and review the trip's budget against recorded spending.
+- Trip data persists locally in the browser.
+
+## App branding
+
+- Primary palette: deep navy with ice-blue and cyan accents.
+- Main brand asset: `tripmate-logo.svg`.
+- App/PWA icon: `icon.svg`.
+- PWA metadata and install details: `manifest.webmanifest`.
+
+## Privacy and data storage
+
+- Trip information and expense entries are stored in browser LocalStorage under the existing `tripmate-data` key.
+- If the user chooses to save their Gemini key on the device, it is stored under `tripmate-gemini-key`. Avoid saving keys on shared devices.
+- The app is a static client-side project; it does not provide server-side secret storage. A person with access to the browser/device may be able to inspect a locally saved key.
+- Gemini requests are sent directly from the browser to Google's Gemini API using the user's key.
+- Hotel discovery uses public map data. Listing completeness, prices, availability, ratings and opening hours are not guaranteed.
+- Destination photos are loaded from their configured external image sources and therefore require an internet connection on first load.
+
+## Run locally
+
+Because this is a static web app, serve the repository root with any local HTTP server. For example:
+
+```bash
+python -m http.server 8000
+```
+
+Then open `http://localhost:8000`.
+
+Opening the HTML directly as a `file://` URL may prevent PWA service-worker features from working.
 
 ## Publish with GitHub Pages
 
-1. Open the repository's **Settings → Pages**.
-2. Under **Build and deployment**, choose **Deploy from a branch**.
-3. Select branch `main` and folder `/(root)`.
-4. Save and wait for the Pages deployment to complete.
+1. Open **Settings → Pages** in the repository.
+2. Select **Deploy from a branch**.
+3. Choose `main` and the `/(root)` folder.
+4. Save and wait for the GitHub Pages deployment to finish.
 
-## Technical files
+Live app: https://molochhh666.github.io/TripMate/
 
-- `index.html` — app UI, client-side logic and data integrations.
-- `manifest.webmanifest` — PWA metadata and app icon declaration.
-- `sw.js` — app-shell and image caching.
-- `icon.svg` — TripMate location-and-route app mark.
+## Repository files
 
-## Testing status
+| File | Purpose |
+|---|---|
+| `index.html` | Single-page app UI, client-side logic, Gemini integration, destination cards, trip planning, stays and expense tracking |
+| `tripmate-logo.svg` | Full TripMate wordmark and travel emblem |
+| `icon.svg` | Compact app icon used by the PWA |
+| `manifest.webmanifest` | Installable app name, theme, display and icon metadata |
+| `sw.js` | Service-worker app-shell caching and supported image caching |
 
-Static JavaScript syntax, manifest JSON parsing, feature-preservation checks and service-worker cache-version checks are performed during changes. Browser/device interaction, external API availability, image matching, Gemini requests and offline installation must be tested in a real browser before claiming full end-to-end verification.
+## Verification notes
+
+JavaScript syntax and manifest JSON can be checked statically. This repository documentation does not claim that Gemini requests, external photo hosts, hotel-data providers, installation, offline behavior or every mobile-browser interaction have been end-to-end tested. Verify those flows in a real browser and device before relying on them for a trip.
+
+---
+
+**TripMate** · Your Personal Travel Companion
