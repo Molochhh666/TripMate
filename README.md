@@ -16,6 +16,9 @@ Open [Repository Pages settings](https://github.com/Molochhh666/TripMate/setting
 
 - Free rule-based smart itinerary generation; no paid AI API or API key
 - Destination guides for Manali, Jaipur, Goa, Udaipur, Rishikesh, Munnar, Leh and Varanasi
+- Budget and luxury hotel discovery links using Google Maps search for the selected destination
+- User selects the actual hotel name and may enter the displayed nightly room rate
+- Selected hotel is saved to the trip with check-in/check-out dates and added as a daily lunch/rest break in the itinerary
 - Budget, standard, premium and luxury accommodation allowance selections
 - Street-food, budget, standard and luxury dining allowance selections
 - Public transport, mixed transport and private cab cost assumptions
@@ -28,6 +31,6 @@ Open [Repository Pages settings](https://github.com/Molochhh666/TripMate/setting
 
 ## Important limitations
 
-Trip generation uses curated destination suggestions and transparent rule-based cost allowances. It is **not generative AI**. For destinations outside the curated list, it creates generic suggestions that users must verify. Cost allowances are estimates, not live quotes. The app does not verify hotel identities, room availability, live prices, transport fares, attraction opening hours, ticket prices, weather or bookings. Use Google Maps and official sources to verify details before travel.
+Trip generation uses curated destination suggestions and transparent rule-based cost allowances. It is **not generative AI**. For destinations outside the curated list, it creates generic suggestions that users must verify. Cost allowances are estimates, not live quotes. Hotel discovery opens Google Maps searches; TripMate does not independently rank the cheapest two properties, verify hotel identities, room availability, live prices, transport fares, attraction opening hours, ticket prices, weather or bookings. The traveller must compare listings and enter the hotel they select. A user-entered nightly rate updates the estimate but is not independently verified. Use Google Maps and official sources to verify details before travel.
 
 Trip and expense data is saved in browser local storage. It does not sync across devices and may be lost if browser site data is cleared. Back up important information before clearing browser data.
