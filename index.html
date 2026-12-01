@@ -27,39 +27,39 @@ function home(){let upcoming=data.trips.length,spent=data.expenses.reduce((s,e)=
 function apiKeyPage(){return '<div class="eyebrow">TRIPMATE AI · GEMINI</div><h1>Connect your Gemini API key</h1><p class="muted">Plan Trip kholte hi apni Google AI Studio key yahan paste karo. Key verify hone ke baad planner unlock ho jayega.</p><div class="card"><h3>Free Gemini API key kaise banayein?</h3><ol class="muted"><li><a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio – API Keys</a> kholo.</li><li>Apne Google account se sign in karo.</li><li><b>Create API key</b> par tap karo.</li><li>Agar project select karne ko kahe, existing project select karo ya naya project create karo.</li><li>Nayi key ke saamne copy icon dabao.</li><li>TripMate mein wapas aakar key paste karo aur Verify key & continue dabao.</li></ol></div><div class="card"><div class="field"><label>Gemini API key</label><input class="input" id="geminiKeyInput" type="password" autocomplete="off" placeholder="Paste your API key"></div><label class="check" style="border:0"><input type="checkbox" id="saveGeminiKey"> Save for this device</label><p class="small">Unchecked: key sirf current app session mein rahegi. Checked: isi browser/device ke local storage mein save hogi. Shared phone par save mat karna. Browser data clear karne par saved key delete ho sakti hai.</p><button class="btn" id="connectGemini" style="width:100%">Verify key & continue</button><div class="small" style="margin-top:12px">Key browser se directly Google Gemini ko bheji jaati hai. Static app mein server-side secret storage nahi hai; browser access wala person key inspect kar sakta hai.</div></div><p class="small">Gemini free tier ki availability, model access aur request limits Google ke account/region rules ke mutabik vary karte hain. <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener">Free tier limits dekhein</a>.</p><button class="btn alt" data-go="home">Back to home</button>'}
 const GEMINI_MODELS=['gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite'];
 async function requestGemini(key,payload){
-let lastError='Gemini service is temporarily busy.';
+let lastError='AI service is temporarily busy.';
 for(const model of GEMINI_MODELS){
 try{
 const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(payload)});
 const body=await res.json().catch(()=>({}));
 if(res.ok){sessionStorage.setItem('tripmate-gemini-model',model);return body;}
-const message=body.error?.message||('Gemini API returned HTTP '+res.status);
+const message=body.error?.message||('API returned HTTP '+res.status);
 const temporary=res.status===429||res.status===500||res.status===502||res.status===503||res.status===504||/high demand|overload|temporarily unavailable|resource_exhausted|rate.?limit/i.test(message);
 if(!temporary)throw new Error(message);
 lastError=message;
 }catch(err){if(err instanceof TypeError){lastError='Network error while contacting Google. Check your internet connection.';continue;}if(!/high demand|overload|temporarily unavailable|resource_exhausted|rate.?limit|HTTP (429|500|502|503|504)/i.test(err.message||''))throw err;lastError=err.message;}
 }
-throw new Error('All available Gemini models are busy or rate-limited. '+lastError+' Please wait a little and try again.');
+throw new Error('AI models are busy or rate-limited. '+lastError+' Please wait a little and try again.');
 }
 async function connectGeminiKey(){
 const key=$('#geminiKeyInput')?.value.trim();if(!key){toast('Paste your Gemini API key first');return}
-const btn=$('#connectGemini');btn.disabled=true;btn.textContent='Checking available Gemini models…';
+const btn=$('#connectGemini');btn.disabled=true;btn.textContent='Checking your API key…';
 try{
 await requestGemini(key,{contents:[{parts:[{text:'Reply with exactly OK'}]}],generationConfig:{maxOutputTokens:8}});
 sessionGeminiKey=key;
 if($('#saveGeminiKey').checked)localStorage.setItem('tripmate-gemini-key',key);else localStorage.removeItem('tripmate-gemini-key');
-go('planner');toast('Gemini API key verified');
+go('planner');toast('API key verified');
 }catch(err){toast('API key check failed: '+(err.message||'Please try again'));btn.disabled=false;btn.textContent='Verify key & continue';}
 }
 
-function planner(){return '<div class="row" style="justify-content:space-between"><div class="eyebrow">TRIPMATE AI · SMART TRIP BUILDER</div><button class="btn alt" id="changeGeminiKey" type="button">Change API key</button></div><h1>Plan a smarter trip</h1><p class="muted">Gemini AI will create a day-wise itinerary based on your destination, dates, budget and travel preferences.</p><div class="planner-note">AI itinerary generation uses your own Gemini API key. Hotel prices, availability, opening hours and transport timings still need independent verification.</div><form id="planForm" class="card"><div class="field"><label>Trip name</label><input class="input" name="name" required placeholder="e.g. Friends getaway"></div><div class="field"><label>Destination</label><input class="input" name="destination" required list="destinations" placeholder="Varanasi, Manali, Jaipur..."><datalist id="destinations"><option>Manali</option><option>Jaipur</option><option>Goa</option><option>Udaipur</option><option>Rishikesh</option><option>Munnar</option><option>Leh</option><option>Varanasi</option></datalist></div><div class="field"><label>Departure city</label><input class="input" name="origin" placeholder="Mumbai"></div><div class="grid"><div class="field"><label>Start date</label><input class="input" name="start" type="date" required></div><div class="field"><label>Duration (days)</label><input class="input" name="duration" type="number" min="1" max="14" value="3" required></div></div><div class="grid"><div class="field"><label>Travellers</label><input class="input" name="people" type="number" min="1" max="12" value="2" required></div><div class="field"><label>Total trip budget (₹)</label><input class="input" name="budget" type="number" min="0" step="500" value="20000" required></div></div><h3>Stay preference</h3><div class="field"><select name="hotel"><option value="budget">Budget stay · hostel / basic guesthouse</option><option value="standard" selected>Standard · 2–3 star / comfortable hotel</option><option value="premium">Premium · 4 star / boutique hotel</option><option value="luxury">Luxury · 5 star / resort</option></select></div><h3>Food preference</h3><div class="field"><select name="food"><option value="street">Cheapest · street food / local eateries</option><option value="budget" selected>Budget · affordable local restaurants</option><option value="standard">Standard · casual restaurants</option><option value="luxury">Luxury · fine dining</option></select></div><div class="grid"><div class="field"><label>Travel style</label><select name="style"><option>Balanced</option><option>Adventure</option><option>Relaxed</option><option>Budget</option><option>Luxury</option><option>Family</option></select></div><div class="field"><label>Local transport</label><select name="transport"><option value="public">Public transport</option><option value="mixed" selected>Mix of public + cab</option><option value="private">Private cab</option></select></div></div><div class="field"><label>Interests</label><input class="input" name="interests" placeholder="Nature, forts, food, photography"></div><button class="btn" type="submit" style="width:100%">Generate my AI trip ✦</button></form>'}
+function planner(){return '<div class="row" style="justify-content:space-between"><div class="eyebrow">TRIPMATE AI · SMART TRIP BUILDER</div><button class="btn alt" id="changeGeminiKey" type="button">Change API key</button></div><h1>Plan a smarter trip</h1><p class="muted">TripMate will create a day-wise itinerary based on your destination, dates, budget and travel preferences.</p><div class="planner-note">AI itinerary generation uses your own Gemini API key. Hotel prices, availability, opening hours and transport timings still need independent verification.</div><form id="planForm" class="card"><div class="field"><label>Trip name</label><input class="input" name="name" required placeholder="e.g. Friends getaway"></div><div class="field"><label>Destination</label><input class="input" name="destination" required list="destinations" placeholder="Varanasi, Manali, Jaipur..."><datalist id="destinations"><option>Manali</option><option>Jaipur</option><option>Goa</option><option>Udaipur</option><option>Rishikesh</option><option>Munnar</option><option>Leh</option><option>Varanasi</option></datalist></div><div class="field"><label>Departure city</label><input class="input" name="origin" placeholder="Mumbai"></div><div class="grid"><div class="field"><label>Start date</label><input class="input" name="start" type="date" required></div><div class="field"><label>Duration (days)</label><input class="input" name="duration" type="number" min="1" max="14" value="3" required></div></div><div class="grid"><div class="field"><label>Travellers</label><input class="input" name="people" type="number" min="1" max="12" value="2" required></div><div class="field"><label>Total trip budget (₹)</label><input class="input" name="budget" type="number" min="0" step="500" value="20000" required></div></div><h3>Stay preference</h3><div class="field"><select name="hotel"><option value="budget">Budget stay · hostel / basic guesthouse</option><option value="standard" selected>Standard · 2–3 star / comfortable hotel</option><option value="premium">Premium · 4 star / boutique hotel</option><option value="luxury">Luxury · 5 star / resort</option></select></div><h3>Food preference</h3><div class="field"><select name="food"><option value="street">Cheapest · street food / local eateries</option><option value="budget" selected>Budget · affordable local restaurants</option><option value="standard">Standard · casual restaurants</option><option value="luxury">Luxury · fine dining</option></select></div><div class="grid"><div class="field"><label>Travel style</label><select name="style"><option>Balanced</option><option>Adventure</option><option>Relaxed</option><option>Budget</option><option>Luxury</option><option>Family</option></select></div><div class="field"><label>Local transport</label><select name="transport"><option value="public">Public transport</option><option value="mixed" selected>Mix of public + cab</option><option value="private">Private cab</option></select></div></div><div class="field"><label>Interests</label><input class="input" name="interests" placeholder="Nature, forts, food, photography"></div><button class="btn" type="submit" style="width:100%">Build my trip ✦</button></form>'}
 
 function explore(){let places=[['Manali','Himachal Pradesh','🏔️'],['Jaipur','Rajasthan','🏰'],['Goa','India','🏖️'],['Udaipur','Rajasthan','🛶'],['Rishikesh','Uttarakhand','🌲'],['Munnar','Kerala','🍃'],['Leh','Ladakh','⛰️'],['Varanasi','Uttar Pradesh','🪔']];return '<div class="eyebrow">FIND YOUR NEXT DESTINATION</div><h1>Explore India</h1><p class="muted">A little inspiration for the journey ahead.</p><div class="field"><input class="input" id="search" placeholder="Search destinations"></div><div class="grid">'+places.map(p=>'<div class="card destination" data-dest="'+p[0]+'" data-search="'+p.join(' ').toLowerCase()+'"><div style="font-size:30px">'+p[2]+'</div><h3>'+p[0]+'</h3><div class="small">'+p[1]+'</div><button class="btn alt" style="margin-top:12px">Plan this trip</button></div>').join('')+'</div>'}
 function trips(){return '<div class="eyebrow">YOUR TRAVEL COLLECTION</div><h1>My trips</h1><p class="muted">All your saved journeys, together.</p>'+(data.trips.length?data.trips.map(tripCard).join(''):'<div class="empty">No trips saved yet.<br><br><button class="btn" data-go="planner">Plan a trip</button></div>')}
 function hotelPicker(t,nights,checkin,checkoutText){
 let categories=[['cheapest','Cheapest 2','Lowest-cost stays: hostels, guesthouses and basic hotels'],['budget','Budget friendly 2','Affordable hotels and guesthouses'],['luxury','Luxury 2','Higher-end hotels and resorts']];
 let selected=t.selectedHotel?'<div class="card"><span class="pill">✓ Selected for this trip</span><h3>'+esc(t.selectedHotel.name)+'</h3><p class="muted">'+esc(t.selectedHotel.categoryLabel||t.selectedHotel.type||'Hotel')+' · '+esc(t.selectedHotel.address||t.destination)+'</p><p class="small">Stay: '+nights+' night(s) · '+esc(checkin)+' to '+esc(checkoutText)+(t.selectedHotel.price?' · User-confirmed rate: '+money(t.selectedHotel.price)+' / night':' · Room price not available in listing')+'</p><div class="actions"><button class="btn alt" data-map="'+esc(t.selectedHotel.name+', '+t.destination)+'">Open map</button><button class="btn danger" data-clearhotel="'+t.id+'">Change hotel</button></div></div>':'';
-return '<h2>Find your stay</h2><p class="muted">Choose a category to load two hotel listings inside TripMate. Select one to attach it to this trip. Booking can be completed separately.</p><div class="grid">'+categories.map(c=>'<button class="card destination" style="text-align:left;color:var(--text)" data-hotelcategory="'+c[0]+'"><span class="pill">'+c[0].toUpperCase()+'</span><h3 style="margin-top:9px">'+c[1]+'</h3><p class="small">'+c[2]+'</p><b>Show 2 hotels →</b></button>').join('')+'</div><div id="hotelResults">'+(t.hotelLoading?'<div class="planner-note">Searching hotel listings for '+esc(t.destination)+'…</div>':t.hotelError?'<div class="planner-note">'+esc(t.hotelError)+'</div>':t.hotelResults?renderHotelResults(t):'<div class="empty">Select Cheapest, Budget Friendly or Luxury to see two hotel suggestions here.</div>')+'</div>'+selected;
+return '<h2>Find your stay</h2><p class="muted">Choose a category to load two hotel listings inside TripMate. Select one to attach it to this trip. Booking can be completed separately.</p><div class="grid">'+categories.map(c=>'<button class="card destination" style="text-align:left;color:var(--text)" data-hotelcategory="'+c[0]+'"><span class="pill">'+c[0].toUpperCase()+'</span><h3 style="margin-top:9px">'+c[1]+'</h3><p class="small">'+c[2]+'</p><b>Show 2 hotels →</b></button>').join('')+'</div><div id="hotelResults">'+(t.hotelLoading?'<div class="planner-note">Searching hotel listings for '+esc(t.destination)+'…</div>':t.hotelError?'<div class="planner-note">'+esc(t.hotelError)+' <button class="btn alt" data-hotelcategory="'+esc(t.hotelCategory||'cheapest')+'">Retry</button></div>':t.hotelResults?renderHotelResults(t):'<div class="empty">Select Cheapest, Budget Friendly or Luxury to see two hotel suggestions here.</div>')+'</div>'+selected;
 }
 function renderHotelResults(t){
 let list=t.hotelResults?.[t.hotelCategory]||[];
@@ -68,23 +68,52 @@ return '<div class="planner-note">Listings are sourced from OpenStreetMap. Most 
 }
 async function loadHotels(category){
 let t=data.trips.find(x=>x.id===active);if(!t)return;
-t.hotelCategory=category;t.hotelLoading=true;t.hotelError='';t.hotelResults=null;save();render();
+if(t.hotelResults?.[category]?.length){t.hotelCategory=category;t.hotelError='';save();render();return;}
+t.hotelCategory=category;t.hotelLoading=true;t.hotelError='';t.hotelResults=t.hotelResults||{};save();render();
 try{
 const q=encodeURIComponent(t.destination+', India');
+let lat,lon,geoError='';
+try{
 const geo=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+q,{headers:{'Accept':'application/json'}});
-if(!geo.ok)throw new Error('Location search is temporarily unavailable. Please try again later.');
-const places=await geo.json();if(!places.length)throw new Error('Could not find this destination. Check the spelling and try again.');
-const lat=Number(places[0].lat),lon=Number(places[0].lon);
-const query='[out:json][timeout:25];(node["tourism"~"hotel|hostel|guest_house|motel|apartment"](around:15000,'+lat+','+lon+');way["tourism"~"hotel|hostel|guest_house|motel|apartment"](around:15000,'+lat+','+lon+');relation["tourism"~"hotel|hostel|guest_house|motel|apartment"](around:15000,'+lat+','+lon+'););out center tags;';
-const response=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(query)});
-if(!response.ok)throw new Error('Hotel listing service is busy. Please retry in a minute.');
-const payload=await response.json(),seen=new Set(),all=[];
-for(const el of payload.elements||[]){const tags=el.tags||{},name=tags.name||tags['name:en'];if(!name||seen.has(name.toLowerCase()))continue;seen.add(name.toLowerCase());const kind=tags.tourism||'hotel',stars=Number(tags.stars)||0;const address=[tags['addr:street'],tags['addr:suburb'],tags['addr:city']].filter(Boolean).join(', ');all.push({name,kind,stars:tags.stars||'',address,phone:tags.phone||tags['contact:phone']||'',website:((tags.website||tags['contact:website']||'').startsWith('https://')||(tags.website||tags['contact:website']||'').startsWith('http://')?(tags.website||tags['contact:website']):''),lat:el.lat??el.center?.lat,lon:el.lon??el.center?.lon});}
-const cheapest=all.filter(h=>['hostel','guest_house','motel','apartment','hotel'].includes(h.kind)).sort((a,b)=>({hostel:0,guest_house:1,motel:2,apartment:3,hotel:4}[a.kind]-{hostel:0,guest_house:1,motel:2,apartment:3,hotel:4}[b.kind])||(a.stars||0)-(b.stars||0)).slice(0,2);
-const budget=all.filter(h=>['guest_house','motel','apartment','hotel','hostel'].includes(h.kind)&&(!h.stars||h.stars<=3)).sort((a,b)=>(a.stars||2)-(b.stars||2)).slice(0,2);
-const luxury=all.filter(h=>h.stars>=4).sort((a,b)=>(b.stars||0)-(a.stars||0)).slice(0,2);
-t.hotelResults={cheapest,budget,luxury};t.hotelLoading=false;
-if(!all.length)t.hotelError='No OpenStreetMap hotel listings were found within 15 km. This does not mean there are no hotels in the area.';
+if(!geo.ok)throw new Error('Place search returned HTTP '+geo.status);
+const places=await geo.json();if(!places.length)throw new Error('Destination not found. Check the spelling.');
+lat=Number(places[0].lat);lon=Number(places[0].lon);
+}catch(firstGeoError){
+geoError=firstGeoError.message||'Primary place search unavailable';
+const photon=await fetch('https://photon.komoot.io/api/?limit=1&lang=en&q='+q,{headers:{'Accept':'application/json'}});
+if(!photon.ok)throw new Error('Could not locate this destination. '+geoError);
+const p=await photon.json(),feature=p.features?.[0];if(!feature)throw new Error('Destination not found. Check its spelling.');
+[lon,lat]=feature.geometry.coordinates.map(Number);
+}
+if(!Number.isFinite(lat)||!Number.isFinite(lon))throw new Error('Destination coordinates could not be read.');
+const query='[out:json][timeout:20];(nwr["tourism"~"hotel|hostel|guest_house|motel|apartment"](around:10000,'+lat+','+lon+'););out center tags;';
+const endpoints=['https://ovp.dresel.systems/api-as/interpreter','https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+let payload=null,lastError='';
+for(const endpoint of endpoints){
+try{
+const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),26000);
+let response;
+try{response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8','Accept':'application/json'},body:'data='+encodeURIComponent(query),signal:controller.signal})}finally{clearTimeout(timer)}
+if(!response.ok){lastError='HTTP '+response.status+' from hotel data server';continue;}
+const dataJson=await response.json();if(!Array.isArray(dataJson.elements))throw new Error('Unexpected hotel data response');
+payload=dataJson;break;
+}catch(err){lastError=err.name==='AbortError'?'Hotel search timed out':(err.message||'Hotel data server unavailable');}
+}
+if(!payload)throw new Error('Hotel data servers are temporarily unavailable. Please wait 30 seconds and tap Retry. ('+lastError+')');
+const seen=new Set(),all=[];
+for(const el of payload.elements||[]){
+const tags=el.tags||{},name=tags.name||tags['name:en'];if(!name||seen.has(name.toLowerCase()))continue;
+seen.add(name.toLowerCase());const kind=tags.tourism||'hotel',stars=Number(tags.stars)||0;
+const address=[tags['addr:street'],tags['addr:suburb'],tags['addr:city']].filter(Boolean).join(', ');
+all.push({name,kind,stars:tags.stars||'',address,phone:tags.phone||tags['contact:phone']||'',website:((tags.website||tags['contact:website']||'').startsWith('https://')||(tags.website||tags['contact:website']||'').startsWith('http://')?(tags.website||tags['contact:website']):''),lat:el.lat??el.center?.lat,lon:el.lon??el.center?.lon});
+}
+const rank={hostel:0,guest_house:1,motel:2,apartment:3,hotel:4};
+const cheapest=all.filter(h=>rank[h.kind]!==undefined).sort((a,b)=>rank[a.kind]-rank[b.kind]||(a.stars||0)-(b.stars||0)).slice(0,2);
+const budget=all.filter(h=>rank[h.kind]!==undefined&&(!h.stars||h.stars<=3)).sort((a,b)=>(a.stars||2)-(b.stars||2)).slice(0,2);
+const luxury=all.filter(h=>h.stars>=4).sort((a,b)=>b.stars-a.stars).slice(0,2);
+t.hotelResults={...t.hotelResults,cheapest,budget,luxury};t.hotelLoading=false;
+if(!all.length)t.hotelError='No hotel listings were found within 10 km in the public map database. Try another nearby destination.';
+else if(!t.hotelResults[category]?.length)t.hotelError=category==='luxury'?'No 4+ star tagged hotels found in the public map data. This does not mean luxury hotels are unavailable.':'Not enough tagged hotel listings were found for this category.';
 }catch(err){t.hotelLoading=false;t.hotelError=err.message||'Could not load hotel listings. Check your internet connection and retry.';}
 save();if(page==='detail')render();
 }
@@ -145,11 +174,11 @@ async function createTrip(f){
 let v=Object.fromEntries(new FormData(f)),days=Math.max(1,Math.min(14,Number(v.duration)||3)),people=Math.max(1,Math.min(12,Number(v.people)||1)),budget=Math.max(0,Number(v.budget)||0),minimum=2500*people;
 if(budget<minimum){alert('Trip budget is below TripMate minimum. Suggested minimum: '+money(minimum));return}
 let cost=estimateTrip(v,days,people);if(cost.total>budget){alert('Estimated budget '+money(cost.total)+' exceeds your selected budget '+money(budget)+'. Try lower-cost preferences or fewer days.');return}
-const submit=f.querySelector('button[type="submit"],button:not([type])');if(submit){submit.disabled=true;submit.textContent='Gemini is building your itinerary…'}
+const submit=f.querySelector('button[type="submit"],button:not([type])');if(submit){submit.disabled=true;submit.textContent='TripMate is building your itinerary…'}
 try{
 let aiDays=await generateGeminiItinerary(v,days),start=new Date(v.start+'T12:00:00');
-let t={id:'trip_'+Date.now(),name:v.name,destination:v.destination,origin:v.origin,start:v.start,people,budget,style:v.style,interests:v.interests,hotel:v.hotel,food:v.food,transport:v.transport,costEstimate:cost,guideSource:'Gemini AI generated itinerary',scheduleVersion:3,days:aiDays,checklist:['Confirm transport fares and tickets','Verify hotel prices, availability and location','Check attraction opening hours and entry fees','Check weather and local travel advisories','Carry ID and essential documents','Pack medicines and essentials'].map(text=>({text,done:false}))};
-data.trips.unshift(t);save();active=t.id;go('detail');toast('Gemini itinerary created and saved');
+let t={id:'trip_'+Date.now(),name:v.name,destination:v.destination,origin:v.origin,start:v.start,people,budget,style:v.style,interests:v.interests,hotel:v.hotel,food:v.food,transport:v.transport,costEstimate:cost,guideSource:'TripMate AI itinerary',scheduleVersion:3,days:aiDays,checklist:['Confirm transport fares and tickets','Verify hotel prices, availability and location','Check attraction opening hours and entry fees','Check weather and local travel advisories','Carry ID and essential documents','Pack medicines and essentials'].map(text=>({text,done:false}))};
+data.trips.unshift(t);save();active=t.id;go('detail');toast('TripMate itinerary created and saved');
 }catch(err){alert('Could not generate the AI itinerary.\n\n'+(err.message||'Please check your API key and try again.'));}finally{if(submit){submit.disabled=false;submit.textContent='Check budget & build my trip ✦'}}
 }
 
